@@ -569,6 +569,13 @@ with tempfile.TemporaryDirectory() as d:
     state["next"] = None
     state["milestones"] = [{"id": "M1", "status": "done", "sha": "abc1234"}]
 
+    # A truncated AC row without a status column blocks delivery instead of disappearing.
+    write(d, answered, "met")
+    with open(os.path.join(d, "ac-matrix.md"), "a") as handle:
+        handle.write("| AC-2 | test-2 | unit |\n")
+    code, out = run(d, "delivered")
+    assert code == 1 and "AC-2" in out, out
+
     # phase 2: human-plan.md lacking Flag key:
     write(d, answered, "met")
     open(os.path.join(d, "human-plan.md"), "w").write("## What is wrong\nsomething\n")
